@@ -142,6 +142,8 @@ impl PricingDatabase {
         // line at half or double.
         db.add("openai", "gpt-6.1-sol", 2.00, 10.00, Some(0.10), None);
         db.add("openai", "gpt-6.1-terra", 1.00, 5.00, Some(0.05), None);
+        db.add("openai", "gpt-6.2-astra", 8.00, 40.00, Some(0.40), None);
+        db.add("openai", "gpt-6.2-sol", 2.00, 10.00, Some(0.10), None);
         db.add("openai", "gpt-6-luna", 0.10, 0.50, Some(0.01), None);
 
         // GPT-5.x family (released 2025-2026)
@@ -149,7 +151,8 @@ impl PricingDatabase {
         // aren't fuzzy-matched down to the base model's much cheaper rate.
         // GPT-5.6 family (GA 2026-07-09): sol = frontier, terra = balanced,
         // luna = cost/high-volume. Cache write is 1.25x input (not tracked here).
-        db.add("openai", "gpt-5.6-sol", 4.00, 20.00, Some(0.40), None);
+        // The 4.00/20.00/0.40 launch promotion ended on 2026-11-30.
+        db.add("openai", "gpt-5.6-sol", 5.00, 30.00, Some(0.50), None);
         // Seen in production traffic while unpriced, so it was being costed by the
         // $5/$15 unknown-model fallback with cache savings reported as zero.
         db.add("openai", "gpt-5.2", 1.75, 14.00, Some(0.175), None);
@@ -497,10 +500,13 @@ impl PricingDatabase {
         // (1.50 / 7.50 / 0.15). A static default cannot time-gate, so this needs
         // revisiting in January — see the `gemini_promotional` note in pricing.json.
         db.add("google", "gemini-3.8-flash", 0.75, 3.75, Some(0.075), None);
-        // Promotional through 2026-11-30; every rate doubles on 2026-12-01 (4.00 /
-        // 20.00 / 0.20). Caches at 0.05x, not the 0.1x of the rest of the family.
-        db.add("google", "gemini-4-argon", 2.00, 10.00, Some(0.10), None);
-        db.add("google", "gemini-4-carbon", 2.00, 10.00, Some(0.10), None);
+        // Gemini 4 reads cache at 0.05x, not the 0.1x of the earlier families. Argon
+        // and Carbon doubled from their launch promotion on 2026-12-01; Argon is
+        // deprecated and routes to Carbon from 2026-12-15.
+        db.add("google", "gemini-4-argon", 4.00, 20.00, Some(0.20), None);
+        db.add("google", "gemini-4-carbon", 4.00, 20.00, Some(0.20), None);
+        db.add("google", "gemini-4-neon", 3.00, 15.00, Some(0.15), None);
+        db.add("google", "gemini-4-hydrogen", 1.50, 7.50, Some(0.075), None);
         db.add("google", "gemini-3.6-flash", 0.75, 3.75, Some(0.075), None);
         db.add("google", "gemini-3.5-flash", 1.50, 9.00, Some(0.15), None);
         db.add(
@@ -1553,7 +1559,7 @@ mod tests {
     }
 
     #[test]
-    fn gpt_6_1_terra_gemini_4_argon_and_composer_2_5_priced() {
+    fn gpt_6_1_and_6_2_gemini_4_and_composer_2_5_priced() {
         let db = PricingDatabase::with_defaults();
         for (provider, model, exp_in, exp_out, exp_cache) in [
             (
@@ -1563,7 +1569,12 @@ mod tests {
                 5.00_f64,
                 0.05_f64,
             ),
-            (LLMProvider::Google, "gemini-4-argon", 2.00, 10.00, 0.10),
+            (LLMProvider::Google, "gemini-4-argon", 4.00, 20.00, 0.20),
+            (LLMProvider::Google, "gemini-4-carbon", 4.00, 20.00, 0.20),
+            (LLMProvider::Google, "gemini-4-neon", 3.00, 15.00, 0.15),
+            (LLMProvider::Google, "gemini-4-hydrogen", 1.50, 7.50, 0.075),
+            (LLMProvider::OpenAI, "gpt-6.2-astra", 8.00, 40.00, 0.40),
+            (LLMProvider::OpenAI, "gpt-6.2-sol", 2.00, 10.00, 0.10),
             (LLMProvider::Cursor, "composer-2.5", 0.10, 0.50, 0.10),
             (LLMProvider::Cursor, "composer-2.5-fast", 0.10, 0.50, 0.10),
         ] {
@@ -1755,7 +1766,7 @@ mod tests {
     fn test_gpt5_family_no_fuzzy_bleed() {
         let db = PricingDatabase::with_defaults();
         for (model, exp_in, exp_out) in [
-            ("gpt-5.6-sol", 4.00_f64, 20.00_f64),
+            ("gpt-5.6-sol", 5.00_f64, 30.00_f64),
             ("gpt-5.6-terra", 2.00, 12.00),
             ("gpt-5.6-luna", 0.20, 1.20),
             ("gpt-5.5", 5.00_f64, 30.00_f64),

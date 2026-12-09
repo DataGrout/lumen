@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- **Prices that changed on December 1 are current.** Gemini 4 Argon and Gemini 4 Carbon doubled from their launch pricing to $4 input / $20 output with a $0.20 cache read, and GPT-5.6 Sol's launch pricing ended, so it is now $5 / $30 with a $0.50 cache read. Both had been costed at the old rates since. GPT-6 Rosalind is now $10 / $50 with a $1.00 cache read.
+
+### Added
+
+- **GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Neon and Gemini 4 Hydrogen are priced.** GPT-6.2 Astra is $8 / $40 and GPT-6.2 Sol $2 / $10, both reading cache at 0.05x ($0.40 and $0.10). Gemini 4 Neon is $3 / $15 and Hydrogen $1.50 / $7.50, also at 0.05x for cache reads. Until now they were costed at the $5 / $15 rate used for unknown models. The law and healthcare configurations of these models are priced like the model they are built on.
+
 ## [0.4.4] — 2026-11-10
 
 ### Fixed
