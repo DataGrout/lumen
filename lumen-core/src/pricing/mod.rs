@@ -144,6 +144,8 @@ impl PricingDatabase {
         db.add("openai", "gpt-6.1-terra", 1.00, 5.00, Some(0.05), None);
         db.add("openai", "gpt-6.2-astra", 8.00, 40.00, Some(0.40), None);
         db.add("openai", "gpt-6.2-sol", 2.00, 10.00, Some(0.10), None);
+        db.add("openai", "gpt-6.3-astra", 8.00, 40.00, Some(0.40), None);
+        db.add("openai", "gpt-6.2-cyber", 40.00, 200.00, Some(2.00), None);
         db.add("openai", "gpt-6-luna", 0.10, 0.50, Some(0.01), None);
 
         // GPT-5.x family (released 2025-2026)
@@ -277,6 +279,24 @@ impl PricingDatabase {
             Some(0.10),
             Some(2.50),
         );
+        // Opus 5.6 and Sonnet 5.6 hold the 5.5 rates. Without their own rows they
+        // fuzzy-match onto Opus 5 and Sonnet 5, which read cache at 2.5x and 2x.
+        db.add(
+            "anthropic",
+            "claude-sonnet-5-6",
+            2.00,
+            10.00,
+            Some(0.10),
+            Some(2.50),
+        );
+        db.add(
+            "anthropic",
+            "claude-opus-5-6",
+            4.00,
+            20.00,
+            Some(0.20),
+            Some(5.00),
+        );
         // Haiku 5.5 (2026-10-07) is priced by prompt length: these are the rates up to
         // 100k prompt tokens. Above that every rate is 5x ($0.50/$2.50). The table has no
         // prompt-length tiers, so a long-prompt request is understated.
@@ -351,6 +371,7 @@ impl PricingDatabase {
         // model id on the wire, so the request's `speed` field is the only thing
         // that distinguishes them. Opus 4.7 rejects the parameter and 4.6 accepts
         // it while billing standard, so neither carries a fast rate.
+        db.set_fast("anthropic", "claude-opus-5-6", 8.00, 40.00);
         db.set_fast("anthropic", "claude-opus-5-5", 8.00, 40.00);
         db.set_fast("anthropic", "claude-opus-5", 10.00, 50.00);
         db.set_fast("anthropic", "claude-opus-4-8", 10.00, 50.00);
@@ -507,6 +528,10 @@ impl PricingDatabase {
         db.add("google", "gemini-4-carbon", 4.00, 20.00, Some(0.20), None);
         db.add("google", "gemini-4-neon", 3.00, 15.00, Some(0.15), None);
         db.add("google", "gemini-4-hydrogen", 1.50, 7.50, Some(0.075), None);
+        db.add("google", "gemini-helium", 1.50, 7.50, Some(0.075), None);
+        // Decision models emit no output tokens.
+        db.add("google", "gemini-decision-1", 0.10, 0.00, None, None);
+        db.add("google", "gemini-decision-2", 0.10, 0.00, None, None);
         db.add("google", "gemini-3.6-flash", 0.75, 3.75, Some(0.075), None);
         db.add("google", "gemini-3.5-flash", 1.50, 9.00, Some(0.15), None);
         db.add(

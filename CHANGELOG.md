@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- **Claude Opus 5.6 and Claude Sonnet 5.6 are priced at their own rates.** Opus 5.6 is $4 input / $20 output with a $0.20 cache read ($8 / $40 in fast mode), and Sonnet 5.6 is $2 / $10 with a $0.10 cache read. Until now they matched the Opus 5 and Sonnet 5 entries, so Opus 5.6 was costed at $5 / $25 with a $0.50 cache read and Sonnet 5.6 cache reads at twice their price.
+- **GPT-6.3 Astra, GPT-6.2 Cyber, Gemini Helium and the Gemini Decision models are priced.** GPT-6.3 Astra is $8 / $40 with a $0.40 cache read, GPT-6.2 Cyber $40 / $200 with $2.00, Gemini Helium $1.50 / $7.50 with $0.075, and Decision 1 and 2 $0.10 input with no output charge. Until now they were costed at the $5 / $15 rate used for unknown models.
+
 ## [0.4.5] — 2026-12-08
 
 ### Fixed
